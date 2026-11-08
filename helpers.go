@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-// Helpers
+// API Helpers
 func encodeJSON[T any](w http.ResponseWriter, status int, v T) error {
 	w.WriteHeader(status)
 	w.Header().Add("Content-Type", "application/json")
