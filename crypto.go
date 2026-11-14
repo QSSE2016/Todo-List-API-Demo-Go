@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/argon2"
 )
 
@@ -19,6 +21,8 @@ const (
 	MEMORY     = 64 * 1024 // 64MB
 	THREADS    = 4
 	KEY_LENGTH = 32
+
+	JWT_TEMPORARY_SECRET = "MY-SECRET-VALUE"
 )
 
 // Password stuff
@@ -73,3 +77,36 @@ func VerifyPassword(hashedPassword string, password string) (bool, error) {
 }
 
 // JWT
+func buildJWT(user User) (string, error) {
+	claims := jwt.RegisteredClaims{
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
+		IssuedAt:  jwt.NewNumericDate(time.Now()),
+		Subject:   user.Id,
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+
+	str, err := token.SignedString(JWT_TEMPORARY_SECRET)
+	if err != nil {
+		return "", errors.New("Failed to create JWT")
+	}
+	return str, nil
+}
+
+func parseJWT(rawToken string) error {
+	token, err := jwt.Parse(rawToken, func(token *jwt.Token) (any, error) {
+		return JWT_TEMPORARY_SECRET, nil
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
+
+	if err != nil {
+		return fmt.Errorf("Failed to parse given token: %s", rawToken)
+	}
+
+	if claims, ok := token.Claims.(jwt.MapClaims); ok {
+		fmt.Print(claims)
+	} else {
+		return fmt.Errorf("Invalid claims format or structure")
+	}
+
+	return nil
+}
