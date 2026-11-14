@@ -88,7 +88,7 @@ func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 	}
 	users = append(users, newUser)
 
-	// Generate token and return it
+	// Generate token and return it (IT FAILS HERE CURRENTLY)
 	token, err := buildJWT(newUser)
 	if err != nil {
 		EncodeJSON(w, http.StatusInternalServerError, err)

@@ -87,7 +87,7 @@ func buildJWT(user User) (string, error) {
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 
-	str, err := token.SignedString(JWT_TEMPORARY_SECRET)
+	str, err := token.SignedString([]byte(JWT_TEMPORARY_SECRET))
 	if err != nil {
 		return "", errors.New("Failed to create JWT")
 	}
