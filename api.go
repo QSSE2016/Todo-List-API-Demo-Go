@@ -19,13 +19,13 @@ var users []User = []User{
 
 // Todos
 func handleGetTodos(w http.ResponseWriter, r *http.Request) {
-	encodeJSON(w, http.StatusOK, toTodoDtoSlice(database))
+	EncodeJSON(w, http.StatusOK, toTodoDtoSlice(database))
 }
 
 func handleCreateTodo(w http.ResponseWriter, r *http.Request) {
-	createTodo, err := decodeJSON[CreateUpdateTodoDto](r)
+	createTodo, err := DecodeJSON[CreateUpdateTodoDto](r)
 	if err != nil {
-		encodeJSON(w, http.StatusBadRequest, err)
+		EncodeJSON(w, http.StatusBadRequest, err)
 		return
 	}
 
@@ -37,7 +37,7 @@ func handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 	}
 
 	database = append(database, todo)
-	encodeJSON(w, http.StatusCreated, toTodoDto(todo))
+	EncodeJSON(w, http.StatusCreated, toTodoDto(todo))
 }
 
 func handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
@@ -48,19 +48,19 @@ func handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
 	})
 
 	if i < 0 {
-		encodeJSON(w, http.StatusBadRequest, APIError{Status: http.StatusBadRequest, Message: fmt.Sprintf("Could not find todo item with ID: %s", id)})
+		EncodeJSON(w, http.StatusBadRequest, APIError{Status: http.StatusBadRequest, Message: fmt.Sprintf("Could not find todo item with ID: %s", id)})
 	}
 
-	updateTodo, err := decodeJSON[CreateUpdateTodoDto](r)
+	updateTodo, err := DecodeJSON[CreateUpdateTodoDto](r)
 	if err != nil {
-		encodeJSON(w, http.StatusBadRequest, err)
+		EncodeJSON(w, http.StatusBadRequest, err)
 		return
 	}
 
 	database[i].Title = updateTodo.Title
 	database[i].Description = updateTodo.Description
 
-	encodeJSON(w, http.StatusOK, toTodoDto(database[i]))
+	EncodeJSON(w, http.StatusOK, toTodoDto(database[i]))
 }
 
 func handleDeleteTodo(w http.ResponseWriter, r *http.Request) {
@@ -70,14 +70,14 @@ func handleDeleteTodo(w http.ResponseWriter, r *http.Request) {
 		return e.Id == id
 	})
 
-	encodeJSON(w, http.StatusNoContent, Todo{})
+	EncodeJSON(w, http.StatusNoContent, Todo{})
 }
 
 // User
 func handleUserRegister(w http.ResponseWriter, r *http.Request) {
-	registerData, err := decodeJSON[RegisterUserDto](r)
+	registerData, err := DecodeJSON[RegisterUserDto](r)
 	if err != nil {
-		encodeJSON(w, http.StatusBadRequest, err)
+		EncodeJSON(w, http.StatusBadRequest, err)
 	}
 
 	newUser := User{
@@ -90,13 +90,13 @@ func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 
 	// Generate token and return it
 
-	encodeJSON(w, http.StatusCreated, registerData)
+	EncodeJSON(w, http.StatusCreated, registerData)
 }
 
 func handleUserLogin(w http.ResponseWriter, r *http.Request) {
-	loginData, err := decodeJSON[LoginUserDto](r)
+	loginData, err := DecodeJSON[LoginUserDto](r)
 	if err != nil {
-		encodeJSON(w, http.StatusBadRequest, err)
+		EncodeJSON(w, http.StatusBadRequest, err)
 	}
 
 	i := slices.IndexFunc(users, func(e User) bool {
@@ -105,10 +105,10 @@ func handleUserLogin(w http.ResponseWriter, r *http.Request) {
 
 	// TODO: Write proper hashing and verification helpers for this
 	if i < 0 || users[i].PasswordHash != loginData.Password {
-		encodeJSON(w, http.StatusUnauthorized, APIError{Status: http.StatusUnauthorized, Message: "Invalid credentials, please try again."})
+		EncodeJSON(w, http.StatusUnauthorized, APIError{Status: http.StatusUnauthorized, Message: "Invalid credentials, please try again."})
 		return
 	}
 
 	// Generate token and return it
-	encodeJSON(w, http.StatusOK, loginData)
+	EncodeJSON(w, http.StatusOK, loginData)
 }

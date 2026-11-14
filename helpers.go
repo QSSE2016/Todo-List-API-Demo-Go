@@ -7,7 +7,7 @@ import (
 )
 
 // API Helpers
-func encodeJSON[T any](w http.ResponseWriter, status int, v T) error {
+func EncodeJSON[T any](w http.ResponseWriter, status int, v T) error {
 	w.WriteHeader(status)
 	w.Header().Add("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(v); err != nil {
@@ -17,13 +17,34 @@ func encodeJSON[T any](w http.ResponseWriter, status int, v T) error {
 	return nil
 }
 
-func decodeJSON[T any](r *http.Request) (T, error) {
+func DecodeJSON[T any](r *http.Request) (T, error) {
 	var v T
 	if err := json.NewDecoder(r.Body).Decode(&v); err != nil {
 		return v, APIError{Status: http.StatusBadRequest, Message: fmt.Sprintf("Failed to decode JSON: %s", err)}
 	}
 
 	return v, nil
+}
+
+func SetCookie(w http.ResponseWriter, r *http.Request, value string) {
+	cookie := http.Cookie{
+		Name:     "app_access_token",
+		Value:    value,
+		MaxAge:   3600,
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   false, // set to true for HTTPS only
+	}
+
+	http.SetCookie(w, &cookie)
+}
+
+func GetCookie(w http.ResponseWriter, r *http.Request) http.Cookie {
+	cookie, err := r.Cookie("app_access_token")
+	if err != nil {
+		// TODO: Do something idk
+	}
+	return *cookie
 }
 
 func toTodoDto(todo Todo) TodoDto {
