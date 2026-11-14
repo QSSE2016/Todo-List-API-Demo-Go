@@ -78,17 +78,23 @@ func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 	registerData, err := DecodeJSON[RegisterUserDto](r)
 	if err != nil {
 		EncodeJSON(w, http.StatusBadRequest, err)
+		return
+	}
+
+	hash, err := HashPassword(registerData.Password)
+	if err != nil {
+		EncodeJSON(w, http.StatusInternalServerError, err)
+		return
 	}
 
 	newUser := User{
 		Id:           strconv.Itoa(rand.IntN(100)),
 		Name:         registerData.Name,
 		Email:        registerData.Email,
-		PasswordHash: registerData.Password,
+		PasswordHash: hash,
 	}
 	users = append(users, newUser)
 
-	// Generate token and return it (IT FAILS HERE CURRENTLY)
 	token, err := buildJWT(newUser)
 	if err != nil {
 		EncodeJSON(w, http.StatusInternalServerError, err)
@@ -102,15 +108,26 @@ func handleUserLogin(w http.ResponseWriter, r *http.Request) {
 	loginData, err := DecodeJSON[LoginUserDto](r)
 	if err != nil {
 		EncodeJSON(w, http.StatusBadRequest, err)
+		return
 	}
 
 	i := slices.IndexFunc(users, func(e User) bool {
 		return e.Email == loginData.Email
 	})
 
-	// TODO: Write proper hashing and verification helpers for this
-	if i < 0 || users[i].PasswordHash != loginData.Password {
-		EncodeJSON(w, http.StatusUnauthorized, APIError{Status: http.StatusUnauthorized, Message: "Invalid credentials, please try again."})
+	if i < 0 {
+		EncodeJSON(w, http.StatusUnauthorized, "Invalid credentials, please try again.")
+		return
+	}
+
+	success, err := VerifyPassword(users[i].PasswordHash, loginData.Password)
+	if err != nil {
+		EncodeJSON(w, http.StatusInternalServerError, "Internal Server Error")
+		return
+	}
+
+	if !success {
+		EncodeJSON(w, http.StatusUnauthorized, "Invalid credentials, please try again.")
 		return
 	}
 
