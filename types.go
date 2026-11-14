@@ -55,3 +55,8 @@ type APIError struct {
 func (err APIError) Error() string {
 	return fmt.Sprintf("API Error - Status: %d, Message: %s", err.Status, err.Message)
 }
+
+// Auth-related Types
+type TokenDto struct {
+	Token string `json:"token"`
+}

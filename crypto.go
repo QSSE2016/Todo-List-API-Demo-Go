@@ -23,6 +23,7 @@ const (
 	KEY_LENGTH = 32
 
 	JWT_TEMPORARY_SECRET = "MY-SECRET-VALUE"
+	JWT_DURATION_MINUTES = 30
 )
 
 // Password stuff
@@ -79,7 +80,7 @@ func VerifyPassword(hashedPassword string, password string) (bool, error) {
 // JWT
 func buildJWT(user User) (string, error) {
 	claims := jwt.RegisteredClaims{
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(JWT_DURATION_MINUTES * time.Minute)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 		Subject:   user.Id,
 	}
@@ -93,20 +94,18 @@ func buildJWT(user User) (string, error) {
 	return str, nil
 }
 
-func parseJWT(rawToken string) error {
+func parseJWT(rawToken string) (jwt.MapClaims, error) {
 	token, err := jwt.Parse(rawToken, func(token *jwt.Token) (any, error) {
 		return JWT_TEMPORARY_SECRET, nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 
 	if err != nil {
-		return fmt.Errorf("Failed to parse given token: %s", rawToken)
+		return nil, fmt.Errorf("Failed to parse given token: %s", rawToken)
 	}
 
 	if claims, ok := token.Claims.(jwt.MapClaims); ok {
-		fmt.Print(claims)
+		return claims, nil
 	} else {
-		return fmt.Errorf("Invalid claims format or structure")
+		return nil, fmt.Errorf("Invalid claims format or structure")
 	}
-
-	return nil
 }

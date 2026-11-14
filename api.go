@@ -89,8 +89,13 @@ func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 	users = append(users, newUser)
 
 	// Generate token and return it
+	token, err := buildJWT(newUser)
+	if err != nil {
+		EncodeJSON(w, http.StatusInternalServerError, err)
+		return
+	}
 
-	EncodeJSON(w, http.StatusCreated, registerData)
+	EncodeJSON(w, http.StatusCreated, TokenDto{Token: token})
 }
 
 func handleUserLogin(w http.ResponseWriter, r *http.Request) {
@@ -109,6 +114,11 @@ func handleUserLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Generate token and return it
-	EncodeJSON(w, http.StatusOK, loginData)
+	token, err := buildJWT(users[i])
+	if err != nil {
+		EncodeJSON(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	EncodeJSON(w, http.StatusOK, TokenDto{Token: token})
 }

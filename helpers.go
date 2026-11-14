@@ -26,26 +26,27 @@ func DecodeJSON[T any](r *http.Request) (T, error) {
 	return v, nil
 }
 
-func SetCookie(w http.ResponseWriter, r *http.Request, value string) {
-	cookie := http.Cookie{
-		Name:     "app_access_token",
-		Value:    value,
-		MaxAge:   3600,
-		Path:     "/",
-		HttpOnly: true,
-		Secure:   false, // set to true for HTTPS only
-	}
+// I completely forgot, i don't think we are using cookies here lol
+// func SetCookie(w http.ResponseWriter, r *http.Request, value string) {
+// 	cookie := http.Cookie{
+// 		Name:     "app_access_token",
+// 		Value:    value,
+// 		MaxAge:   3600,
+// 		Path:     "/",
+// 		HttpOnly: true,
+// 		Secure:   false, // set to true for HTTPS only
+// 	}
 
-	http.SetCookie(w, &cookie)
-}
+// 	http.SetCookie(w, &cookie)
+// }
 
-func GetCookie(w http.ResponseWriter, r *http.Request) http.Cookie {
-	cookie, err := r.Cookie("app_access_token")
-	if err != nil {
-		// TODO: Do something idk
-	}
-	return *cookie
-}
+// func GetCookie(w http.ResponseWriter, r *http.Request) http.Cookie {
+// 	cookie, err := r.Cookie("app_access_token")
+// 	if err != nil {
+// 		// TODO: Do something idk
+// 	}
+// 	return *cookie
+// }
 
 func toTodoDto(todo Todo) TodoDto {
 	return TodoDto{
