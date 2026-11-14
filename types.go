@@ -1,7 +1,5 @@
 package main
 
-import "fmt"
-
 // Database-Specific
 type Todo struct {
 	Id          string `json:"id"`
@@ -48,12 +46,11 @@ type LoginUserDto struct {
 }
 
 type APIError struct {
-	Status  int
-	Message string
+	Message string `json:"message"`
 }
 
-func (err APIError) Error() string {
-	return fmt.Sprintf("API Error - Status: %d, Message: %s", err.Status, err.Message)
+func (err *APIError) Error() string {
+	return err.Message
 }
 
 // Auth-related Types

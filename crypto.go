@@ -96,11 +96,11 @@ func buildJWT(user User) (string, error) {
 
 func parseJWT(rawToken string) (jwt.MapClaims, error) {
 	token, err := jwt.Parse(rawToken, func(token *jwt.Token) (any, error) {
-		return JWT_TEMPORARY_SECRET, nil
+		return []byte(JWT_TEMPORARY_SECRET), nil // really important to convert to []byte
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 
 	if err != nil {
-		return nil, fmt.Errorf("Failed to parse given token: %s", rawToken)
+		return nil, err
 	}
 
 	if claims, ok := token.Claims.(jwt.MapClaims); ok {

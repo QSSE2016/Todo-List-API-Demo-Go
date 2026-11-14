@@ -8,7 +8,6 @@ import (
 	"net/http"
 )
 
-// TODO: Add JWT creation and handling
 // TODO: Add auth middleware for checking if user is authenticated and apply it to the corresponding routes
 // TODO: Upgrade to JSON v2 (good opportunity to learn it too)
 
@@ -16,7 +15,7 @@ func main() {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /", handleGetTodos)
-	mux.HandleFunc("POST /", handleCreateTodo)
+	mux.Handle("POST /", authenticatedMiddleware(http.HandlerFunc(handleCreateTodo)))
 	mux.HandleFunc("PUT /{id}", handleUpdateTodo)
 	mux.HandleFunc("DELETE /{id}", handleDeleteTodo)
 

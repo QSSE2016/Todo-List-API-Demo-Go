@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+
+	"github.com/golang-jwt/jwt/v5"
 )
 
 var database []Todo = []Todo{
@@ -29,6 +31,11 @@ func handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(jwt.MapClaims)
+
+	// TODO: REWORK CLAIMS TO BE CUSTOM AND TYPED
+	fmt.Println(claims)
+
 	todo := Todo{
 		Id:          strconv.Itoa(rand.IntN(100)),
 		UserId:      "2",
@@ -48,7 +55,7 @@ func handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
 	})
 
 	if i < 0 {
-		EncodeJSON(w, http.StatusBadRequest, APIError{Status: http.StatusBadRequest, Message: fmt.Sprintf("Could not find todo item with ID: %s", id)})
+		EncodeJSON(w, http.StatusBadRequest, APIError{Message: fmt.Sprintf("Could not find todo item with ID: %s", id)})
 	}
 
 	updateTodo, err := DecodeJSON[CreateUpdateTodoDto](r)
@@ -77,13 +84,13 @@ func handleDeleteTodo(w http.ResponseWriter, r *http.Request) {
 func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 	registerData, err := DecodeJSON[RegisterUserDto](r)
 	if err != nil {
-		EncodeJSON(w, http.StatusBadRequest, err)
+		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
 		return
 	}
 
 	hash, err := HashPassword(registerData.Password)
 	if err != nil {
-		EncodeJSON(w, http.StatusInternalServerError, err)
+		EncodeJSON(w, http.StatusInternalServerError, NewAPIError(err))
 		return
 	}
 
@@ -97,7 +104,7 @@ func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 
 	token, err := buildJWT(newUser)
 	if err != nil {
-		EncodeJSON(w, http.StatusInternalServerError, err)
+		EncodeJSON(w, http.StatusInternalServerError, NewAPIError(err))
 		return
 	}
 
@@ -107,7 +114,7 @@ func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 func handleUserLogin(w http.ResponseWriter, r *http.Request) {
 	loginData, err := DecodeJSON[LoginUserDto](r)
 	if err != nil {
-		EncodeJSON(w, http.StatusBadRequest, err)
+		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
 		return
 	}
 
@@ -133,7 +140,7 @@ func handleUserLogin(w http.ResponseWriter, r *http.Request) {
 
 	token, err := buildJWT(users[i])
 	if err != nil {
-		EncodeJSON(w, http.StatusInternalServerError, err)
+		EncodeJSON(w, http.StatusInternalServerError, NewAPIError(err))
 		return
 	}
 
