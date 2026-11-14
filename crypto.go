@@ -21,6 +21,7 @@ const (
 	KEY_LENGTH = 32
 )
 
+// Password stuff
 func HashPassword(password string) (string, error) {
 	salt := make([]byte, 16)
 
@@ -70,3 +71,5 @@ func VerifyPassword(hashedPassword string, password string) (bool, error) {
 
 	return subtle.ConstantTimeCompare(expected, actual) == 1, nil // constant time to avoid timing attacks
 }
+
+// JWT

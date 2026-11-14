@@ -8,9 +8,9 @@ import (
 	"net/http"
 )
 
-// TODO: Add encrypt/decrypt methods
 // TODO: Add JWT creation and handling
 // TODO: Add auth middleware for checking if user is authenticated and apply it to the corresponding routes
+// TODO: Upgrade to JSON v2 (good opportunity to learn it too)
 
 func main() {
 	mux := http.NewServeMux()
