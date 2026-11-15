@@ -8,16 +8,15 @@ import (
 	"net/http"
 )
 
-// TODO: Add auth middleware for checking if user is authenticated and apply it to the corresponding routes
 // TODO: Upgrade to JSON v2 (good opportunity to learn it too)
 
 func main() {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /", handleGetTodos)
+	mux.Handle("GET /", authenticatedMiddleware(http.HandlerFunc(handleGetTodos)))
 	mux.Handle("POST /", authenticatedMiddleware(http.HandlerFunc(handleCreateTodo)))
-	mux.HandleFunc("PUT /{id}", handleUpdateTodo)
-	mux.HandleFunc("DELETE /{id}", handleDeleteTodo)
+	mux.Handle("PUT /{id}", authenticatedMiddleware(http.HandlerFunc(handleUpdateTodo)))
+	mux.Handle("DELETE /{id}", authenticatedMiddleware(http.HandlerFunc(handleDeleteTodo)))
 
 	mux.HandleFunc("POST /register", handleUserRegister)
 	mux.HandleFunc("POST /login", handleUserLogin)

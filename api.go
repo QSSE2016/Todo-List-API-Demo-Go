@@ -18,7 +18,24 @@ var users []User = []User{
 
 // Todos
 func handleGetTodos(w http.ResponseWriter, r *http.Request) {
-	EncodeJSON(w, http.StatusOK, toTodoDtoSlice(database))
+	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
+	query := r.URL.Query()
+	page := query.Get("page")
+	limit := query.Get("limit")
+
+	todos := slices.DeleteFunc(database, func(e Todo) bool {
+		return claims.UserId != e.UserId
+	})
+
+	if page != "" {
+		// TODO: After adding in the DB, use this
+	}
+
+	if limit != "" {
+		// TODO: After adding in the DB, use this
+	}
+
+	EncodeJSON(w, http.StatusOK, toTodoDtoSlice(todos))
 }
 
 func handleCreateTodo(w http.ResponseWriter, r *http.Request) {
@@ -44,12 +61,15 @@ func handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 func handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
+	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
+
 	i := slices.IndexFunc(database, func(e Todo) bool {
-		return e.Id == id
+		return e.Id == id && claims.UserId == e.UserId
 	})
 
 	if i < 0 {
 		EncodeJSON(w, http.StatusBadRequest, APIError{Message: fmt.Sprintf("Could not find todo item with ID: %s", id)})
+		return
 	}
 
 	updateTodo, err := DecodeJSON[CreateUpdateTodoDto](r)
@@ -67,11 +87,19 @@ func handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
 func handleDeleteTodo(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
+	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
+
+	prevLen := len(database)
 	database = slices.DeleteFunc(database, func(e Todo) bool {
-		return e.Id == id
+		return e.Id == id && claims.UserId == e.UserId
 	})
 
-	EncodeJSON(w, http.StatusNoContent, Todo{})
+	if len(database) == prevLen {
+		EncodeJSON(w, http.StatusBadRequest, APIError{Message: fmt.Sprintf("Could not find todo item with ID: %s", id)})
+		return
+	}
+
+	EncodeJSON(w, http.StatusNoContent, "")
 }
 
 // User
