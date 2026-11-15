@@ -1,13 +1,12 @@
 package main
 
-// TODO: After implementing the API, add a database to it
-
 import (
 	"fmt"
 	"log"
 	"net/http"
 )
 
+// TODO: Add a database to the project and replace it with the temporary in memory slice (pgx)
 // TODO: Upgrade to JSON v2 (good opportunity to learn it too)
 
 func main() {
