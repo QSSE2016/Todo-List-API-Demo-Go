@@ -79,10 +79,10 @@ func VerifyPassword(hashedPassword string, password string) (bool, error) {
 
 // JWT
 func buildJWT(user User) (string, error) {
-	claims := jwt.RegisteredClaims{
+	claims := UserClaims{
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(JWT_DURATION_MINUTES * time.Minute)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
-		Subject:   user.Id,
+		UserId:    user.Id,
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
@@ -94,16 +94,16 @@ func buildJWT(user User) (string, error) {
 	return str, nil
 }
 
-func parseJWT(rawToken string) (jwt.MapClaims, error) {
-	token, err := jwt.Parse(rawToken, func(token *jwt.Token) (any, error) {
-		return []byte(JWT_TEMPORARY_SECRET), nil // really important to convert to []byte
-	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
+func parseJWT(rawToken string) (*UserClaims, error) {
+	token, err := jwt.ParseWithClaims(rawToken, &UserClaims{}, func(token *jwt.Token) (any, error) {
+		return []byte(JWT_TEMPORARY_SECRET), nil
+	})
 
 	if err != nil {
 		return nil, err
 	}
 
-	if claims, ok := token.Claims.(jwt.MapClaims); ok {
+	if claims, ok := token.Claims.(*UserClaims); ok {
 		return claims, nil
 	} else {
 		return nil, fmt.Errorf("Invalid claims format or structure")

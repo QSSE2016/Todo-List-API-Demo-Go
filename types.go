@@ -1,5 +1,7 @@
 package main
 
+import "github.com/golang-jwt/jwt/v5"
+
 // Database-Specific
 type Todo struct {
 	Id          string `json:"id"`
@@ -56,4 +58,9 @@ func (err *APIError) Error() string {
 // Auth-related Types
 type TokenDto struct {
 	Token string `json:"token"`
+}
+
+type UserClaims struct {
+	UserId string `json:"userId"`
+	jwt.RegisteredClaims
 }

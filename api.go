@@ -2,21 +2,18 @@ package main
 
 import (
 	"fmt"
-	"math/rand/v2"
 	"net/http"
 	"slices"
-	"strconv"
-
-	"github.com/golang-jwt/jwt/v5"
+	"uuid"
 )
 
 var database []Todo = []Todo{
-	{Id: "1", UserId: "2", Title: "Test Task 1", Description: "This is test task 1."},
-	{Id: "2", UserId: "2", Title: "Test Task 2", Description: "This is test task 2, hello there."},
+	{Id: "1", UserId: "user2", Title: "Test Task 1", Description: "This is test task 1."},
+	{Id: "2", UserId: "user2", Title: "Test Task 2", Description: "This is test task 2, hello there."},
 }
 
 var users []User = []User{
-	{Id: "2", Name: "John Doe", Email: "johndoe@gmail.com", PasswordHash: "12312daijshbdsjdb123hvb12"},
+	{Id: "user2", Name: "John Doe", Email: "johndoe@gmail.com", PasswordHash: "12312daijshbdsjdb123hvb12"},
 }
 
 // Todos
@@ -31,14 +28,11 @@ func handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(jwt.MapClaims)
-
-	// TODO: REWORK CLAIMS TO BE CUSTOM AND TYPED
-	fmt.Println(claims)
+	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
 
 	todo := Todo{
-		Id:          strconv.Itoa(rand.IntN(100)),
-		UserId:      "2",
+		Id:          uuid.New().String(),
+		UserId:      claims.UserId,
 		Title:       createTodo.Title,
 		Description: createTodo.Description,
 	}
@@ -95,7 +89,7 @@ func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 	}
 
 	newUser := User{
-		Id:           strconv.Itoa(rand.IntN(100)),
+		Id:           uuid.New().String(),
 		Name:         registerData.Name,
 		Email:        registerData.Email,
 		PasswordHash: hash,
