@@ -1,9 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
+	"os"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // govulncheck
@@ -13,6 +18,15 @@ import (
 // TODO: Create your own http.Server to add timeouts
 
 func main() {
+	conn, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
+	if err != nil {
+		slog.Error("Failed to connect to database: ", err.Error(), context.Background())
+		os.Exit(1)
+	}
+	defer conn.Close(context.Background())
+
+	// TODO
+
 	mux := http.NewServeMux()
 
 	mux.Handle("GET /", authenticatedMiddleware(http.HandlerFunc(handleGetTodos)))
