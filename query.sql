@@ -23,7 +23,7 @@ RETURNING id, title, description;
 -- name: UpdateTodo :one
 UPDATE todos
 SET title = $1, description = $2
-WHERE userId = $3
+WHERE userId = $3 AND id = $4
 RETURNING id, title, description;
 
 -- name: DeleteTodo :exec

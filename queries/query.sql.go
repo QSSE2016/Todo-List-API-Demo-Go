@@ -130,7 +130,7 @@ func (q *Queries) GetUserTodos(ctx context.Context, arg GetUserTodosParams) ([]T
 const updateTodo = `-- name: UpdateTodo :one
 UPDATE todos
 SET title = $1, description = $2
-WHERE userId = $3
+WHERE userId = $3 AND id = $4
 RETURNING id, title, description
 `
 
@@ -138,6 +138,7 @@ type UpdateTodoParams struct {
 	Title       string
 	Description string
 	Userid      pgtype.UUID
+	ID          pgtype.UUID
 }
 
 type UpdateTodoRow struct {
@@ -147,7 +148,12 @@ type UpdateTodoRow struct {
 }
 
 func (q *Queries) UpdateTodo(ctx context.Context, arg UpdateTodoParams) (UpdateTodoRow, error) {
-	row := q.db.QueryRow(ctx, updateTodo, arg.Title, arg.Description, arg.Userid)
+	row := q.db.QueryRow(ctx, updateTodo,
+		arg.Title,
+		arg.Description,
+		arg.Userid,
+		arg.ID,
+	)
 	var i UpdateTodoRow
 	err := row.Scan(&i.ID, &i.Title, &i.Description)
 	return i, err

@@ -3,6 +3,9 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // API Helpers
@@ -26,19 +29,24 @@ func NewAPIError(err error) *APIError {
 	}
 }
 
-func toTodoDto(todo Todo) TodoDto {
-	return TodoDto{
-		Id:          todo.Id,
-		Title:       todo.Title,
-		Description: todo.Description,
+func convertToUUID(value string) (pgtype.UUID, error) {
+	var userId pgtype.UUID
+	if err := userId.Scan(value); err != nil {
+		return userId, err
 	}
+
+	return userId, nil
 }
 
-func toTodoDtoSlice(todoSlice []Todo) []TodoDto {
-	result := make([]TodoDto, len(todoSlice))
-	for i, v := range todoSlice {
-		result[i] = toTodoDto(v)
+func parseInt32(value string, fallback int32) (int32, error) {
+	if value == "" {
+		return fallback, nil
 	}
 
-	return result
+	num, err := strconv.ParseInt(value, 10, 32)
+	if err != nil {
+		return 0, err
+	}
+
+	return int32(num), nil
 }

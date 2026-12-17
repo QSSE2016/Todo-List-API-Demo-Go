@@ -78,11 +78,11 @@ func VerifyPassword(hashedPassword string, password string) (bool, error) {
 }
 
 // JWT
-func buildJWT(user User) (string, error) {
+func buildJWT(userId string) (string, error) {
 	claims := UserClaims{
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(JWT_DURATION_MINUTES * time.Minute)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
-		UserId:    user.Id,
+		UserId:    userId,
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)

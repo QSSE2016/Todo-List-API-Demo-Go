@@ -1,101 +1,106 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
-	"slices"
-	"uuid"
+	"todo-app/queries"
 )
-
-var database []Todo = []Todo{
-	{Id: "1", UserId: "user2", Title: "Test Task 1", Description: "This is test task 1."},
-	{Id: "2", UserId: "user2", Title: "Test Task 2", Description: "This is test task 2, hello there."},
-}
-
-var users []User = []User{
-	{Id: "user2", Name: "John Doe", Email: "johndoe@gmail.com", PasswordHash: "12312daijshbdsjdb123hvb12"},
-}
 
 // Todos
 func (s *Services) handleGetTodos(w http.ResponseWriter, r *http.Request) {
 	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
 	query := r.URL.Query()
-	page := query.Get("page")
-	limit := query.Get("limit")
+	page, err := parseInt32(query.Get("page"), 0)
+	limit, err := parseInt32(query.Get("limit"), 20)
+	userId, err := convertToUUID(claims.UserId)
+	if err != nil {
+		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
+		return
+	}
 
-	todos := slices.DeleteFunc(database, func(e Todo) bool {
-		return claims.UserId != e.UserId
+	todos, err := s.queries.GetUserTodos(r.Context(), queries.GetUserTodosParams{
+		Userid: userId,
+		Offset: page,
+		Limit:  limit,
 	})
 
-	if page != "" {
-		// TODO: After adding in the DB, use this
+	if err != nil {
+		EncodeJSON(w, 422, NewAPIError(err))
+		return
 	}
 
-	if limit != "" {
-		// TODO: After adding in the DB, use this
-	}
-
-	EncodeJSON(w, http.StatusOK, toTodoDtoSlice(todos))
+	EncodeJSON(w, http.StatusOK, todos)
 }
 
 func (s *Services) handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 	createTodo, err := DecodeJSON[CreateUpdateTodoDto](r)
 	if err != nil {
-		EncodeJSON(w, http.StatusBadRequest, err)
+		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
 		return
 	}
 
 	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
 
-	todo := Todo{
-		Id:          uuid.New().String(),
-		UserId:      claims.UserId,
-		Title:       createTodo.Title,
-		Description: createTodo.Description,
+	userId, err := convertToUUID(claims.UserId)
+	if err != nil {
+		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
+		return
 	}
 
-	database = append(database, todo)
-	EncodeJSON(w, http.StatusCreated, toTodoDto(todo))
+	todo, err := s.queries.CreateTodo(r.Context(), queries.CreateTodoParams{
+		Userid:      userId,
+		Title:       createTodo.Title,
+		Description: createTodo.Description,
+	})
+
+	if err != nil {
+		EncodeJSON(w, 422, NewAPIError(err))
+		return
+	}
+
+	EncodeJSON(w, http.StatusCreated, todo)
 }
 
 func (s *Services) handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-
+	updateTodoDto, err := DecodeJSON[CreateUpdateTodoDto](r)
 	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
+	userId, err := convertToUUID(claims.UserId)
+	id, err := convertToUUID(r.PathValue("id"))
+	if err != nil {
+		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
+		return
+	}
 
-	i := slices.IndexFunc(database, func(e Todo) bool {
-		return e.Id == id && claims.UserId == e.UserId
+	updatedTodo, err := s.queries.UpdateTodo(r.Context(), queries.UpdateTodoParams{
+		Title:       updateTodoDto.Title,
+		Description: updateTodoDto.Description,
+		Userid:      userId,
+		ID:          id,
 	})
 
-	if i < 0 {
-		EncodeJSON(w, http.StatusBadRequest, APIError{Message: fmt.Sprintf("Could not find todo item with ID: %s", id)})
-		return
-	}
-
-	updateTodo, err := DecodeJSON[CreateUpdateTodoDto](r)
 	if err != nil {
-		EncodeJSON(w, http.StatusBadRequest, err)
+		EncodeJSON(w, 422, NewAPIError(err))
 		return
 	}
 
-	database[i].Title = updateTodo.Title
-	database[i].Description = updateTodo.Description
-
-	EncodeJSON(w, http.StatusOK, toTodoDto(database[i]))
+	EncodeJSON(w, http.StatusOK, updatedTodo)
 }
 
 func (s *Services) handleDeleteTodo(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-
 	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
+	userId, err := convertToUUID(claims.UserId)
+	id, err := convertToUUID(r.PathValue("id"))
+	if err != nil {
+		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
+		return
+	}
 
-	prevLen := len(database)
-	database = slices.DeleteFunc(database, func(e Todo) bool {
-		return e.Id == id && claims.UserId == e.UserId
+	err = s.queries.DeleteTodo(r.Context(), queries.DeleteTodoParams{
+		ID:     id,
+		Userid: userId,
 	})
 
-	if len(database) == prevLen {
-		EncodeJSON(w, http.StatusBadRequest, APIError{Message: fmt.Sprintf("Could not find todo item with ID: %s", id)})
+	if err != nil {
+		EncodeJSON(w, 422, NewAPIError(err))
 		return
 	}
 
@@ -112,21 +117,24 @@ func (s *Services) handleUserRegister(w http.ResponseWriter, r *http.Request) {
 
 	hash, err := HashPassword(registerData.Password)
 	if err != nil {
-		EncodeJSON(w, http.StatusInternalServerError, NewAPIError(err))
+		EncodeJSON(w, 422, NewAPIError(err))
 		return
 	}
 
-	newUser := User{
-		Id:           uuid.New().String(),
+	userId, err := s.queries.CreateUser(r.Context(), queries.CreateUserParams{
 		Name:         registerData.Name,
 		Email:        registerData.Email,
-		PasswordHash: hash,
-	}
-	users = append(users, newUser)
+		Passwordhash: hash,
+	})
 
-	token, err := buildJWT(newUser)
 	if err != nil {
-		EncodeJSON(w, http.StatusInternalServerError, NewAPIError(err))
+		EncodeJSON(w, 422, NewAPIError(err))
+		return
+	}
+
+	token, err := buildJWT(userId.String())
+	if err != nil {
+		EncodeJSON(w, 422, NewAPIError(err))
 		return
 	}
 
@@ -140,16 +148,13 @@ func (s *Services) handleUserLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	i := slices.IndexFunc(users, func(e User) bool {
-		return e.Email == loginData.Email
-	})
-
-	if i < 0 {
-		EncodeJSON(w, http.StatusUnauthorized, "Invalid credentials, please try again.")
+	user, err := s.queries.GetUserByEmail(r.Context(), loginData.Email)
+	if err != nil {
+		EncodeJSON(w, 422, NewAPIError(err))
 		return
 	}
 
-	success, err := VerifyPassword(users[i].PasswordHash, loginData.Password)
+	success, err := VerifyPassword(user.Passwordhash, loginData.Password)
 	if err != nil {
 		EncodeJSON(w, http.StatusInternalServerError, "Internal Server Error")
 		return
@@ -160,7 +165,7 @@ func (s *Services) handleUserLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := buildJWT(users[i])
+	token, err := buildJWT(user.ID.String())
 	if err != nil {
 		EncodeJSON(w, http.StatusInternalServerError, NewAPIError(err))
 		return

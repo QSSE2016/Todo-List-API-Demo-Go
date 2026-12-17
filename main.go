@@ -13,11 +13,8 @@ import (
 	"github.com/joho/godotenv"
 )
 
-// govulncheck
-
-// TODO: Add a database to the project and replace it with the temporary in memory slice (pgx)
-// TODO: Upgrade to JSON v2 (good opportunity to learn it too)
-// TODO: Create your own http.Server to add timeouts
+// TODO: Go to the API and return proper, informative error messages. Also better statuses
+// TODO: look into go-zod, it might be good here, eliminating boilerplate possibly
 
 type Services struct {
 	queries *queries.Queries
