@@ -6,8 +6,11 @@ import (
 	"net/http"
 )
 
+// govulncheck
+
 // TODO: Add a database to the project and replace it with the temporary in memory slice (pgx)
 // TODO: Upgrade to JSON v2 (good opportunity to learn it too)
+// TODO: Create your own http.Server to add timeouts
 
 func main() {
 	mux := http.NewServeMux()
