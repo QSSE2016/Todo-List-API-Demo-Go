@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/joho/godotenv"
 )
 
 // govulncheck
@@ -18,6 +19,12 @@ import (
 // TODO: Create your own http.Server to add timeouts
 
 func main() {
+	err := godotenv.Load()
+	if err != nil {
+		slog.Error("Error loading .env file")
+		os.Exit(1)
+	}
+
 	conn, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
 	if err != nil {
 		slog.Error("Failed to connect to database: ", err.Error(), context.Background())
@@ -25,8 +32,10 @@ func main() {
 	}
 	defer conn.Close(context.Background())
 
-	// TODO
+	setupServer()
+}
 
+func setupServer() {
 	mux := http.NewServeMux()
 
 	mux.Handle("GET /", authenticatedMiddleware(http.HandlerFunc(handleGetTodos)))
@@ -38,5 +47,5 @@ func main() {
 	mux.HandleFunc("POST /login", handleUserLogin)
 
 	fmt.Println("Ready to accept requests...")
-	log.Fatal(http.ListenAndServe("127.0.0.1:8080", mux)) // Using this to bypass annoying windows firewall defender (I love windows)
+	log.Fatal(http.ListenAndServe("127.0.0.1:8080", mux)) // Using "127.0.0.1" instead of localhost to bypass annoying windows firewall defender (I love windows)
 }
