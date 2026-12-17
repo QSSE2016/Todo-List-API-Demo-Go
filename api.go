@@ -17,7 +17,7 @@ var users []User = []User{
 }
 
 // Todos
-func handleGetTodos(w http.ResponseWriter, r *http.Request) {
+func (s *Services) handleGetTodos(w http.ResponseWriter, r *http.Request) {
 	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
 	query := r.URL.Query()
 	page := query.Get("page")
@@ -38,7 +38,7 @@ func handleGetTodos(w http.ResponseWriter, r *http.Request) {
 	EncodeJSON(w, http.StatusOK, toTodoDtoSlice(todos))
 }
 
-func handleCreateTodo(w http.ResponseWriter, r *http.Request) {
+func (s *Services) handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 	createTodo, err := DecodeJSON[CreateUpdateTodoDto](r)
 	if err != nil {
 		EncodeJSON(w, http.StatusBadRequest, err)
@@ -58,7 +58,7 @@ func handleCreateTodo(w http.ResponseWriter, r *http.Request) {
 	EncodeJSON(w, http.StatusCreated, toTodoDto(todo))
 }
 
-func handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
+func (s *Services) handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
 	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
@@ -84,7 +84,7 @@ func handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
 	EncodeJSON(w, http.StatusOK, toTodoDto(database[i]))
 }
 
-func handleDeleteTodo(w http.ResponseWriter, r *http.Request) {
+func (s *Services) handleDeleteTodo(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
 	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
@@ -103,7 +103,7 @@ func handleDeleteTodo(w http.ResponseWriter, r *http.Request) {
 }
 
 // User
-func handleUserRegister(w http.ResponseWriter, r *http.Request) {
+func (s *Services) handleUserRegister(w http.ResponseWriter, r *http.Request) {
 	registerData, err := DecodeJSON[RegisterUserDto](r)
 	if err != nil {
 		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
@@ -133,7 +133,7 @@ func handleUserRegister(w http.ResponseWriter, r *http.Request) {
 	EncodeJSON(w, http.StatusCreated, TokenDto{Token: token})
 }
 
-func handleUserLogin(w http.ResponseWriter, r *http.Request) {
+func (s *Services) handleUserLogin(w http.ResponseWriter, r *http.Request) {
 	loginData, err := DecodeJSON[LoginUserDto](r)
 	if err != nil {
 		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))

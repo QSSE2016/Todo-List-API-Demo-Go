@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"todo-app/queries"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
@@ -17,6 +18,11 @@ import (
 // TODO: Add a database to the project and replace it with the temporary in memory slice (pgx)
 // TODO: Upgrade to JSON v2 (good opportunity to learn it too)
 // TODO: Create your own http.Server to add timeouts
+
+type Services struct {
+	queries *queries.Queries
+	logger  *slog.Logger
+}
 
 func main() {
 	err := godotenv.Load()
@@ -33,19 +39,24 @@ func main() {
 	}
 	defer pool.Close()
 
-	setupServer()
-}
+	queries := queries.New(pool)
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
-func setupServer() {
+	// Setup Server
+	services := &Services{
+		queries: queries,
+		logger:  logger,
+	}
+
 	mux := http.NewServeMux()
 
-	mux.Handle("GET /", authenticatedMiddleware(http.HandlerFunc(handleGetTodos)))
-	mux.Handle("POST /", authenticatedMiddleware(http.HandlerFunc(handleCreateTodo)))
-	mux.Handle("PUT /{id}", authenticatedMiddleware(http.HandlerFunc(handleUpdateTodo)))
-	mux.Handle("DELETE /{id}", authenticatedMiddleware(http.HandlerFunc(handleDeleteTodo)))
+	mux.Handle("GET /", authenticatedMiddleware(http.HandlerFunc(services.handleGetTodos)))
+	mux.Handle("POST /", authenticatedMiddleware(http.HandlerFunc(services.handleCreateTodo)))
+	mux.Handle("PUT /{id}", authenticatedMiddleware(http.HandlerFunc(services.handleUpdateTodo)))
+	mux.Handle("DELETE /{id}", authenticatedMiddleware(http.HandlerFunc(services.handleDeleteTodo)))
 
-	mux.HandleFunc("POST /register", handleUserRegister)
-	mux.HandleFunc("POST /login", handleUserLogin)
+	mux.HandleFunc("POST /register", services.handleUserRegister)
+	mux.HandleFunc("POST /login", services.handleUserLogin)
 
 	fmt.Println("Ready to accept requests...")
 	log.Fatal(http.ListenAndServe("127.0.0.1:8080", mux)) // Using "127.0.0.1" instead of localhost to bypass annoying windows firewall defender (I love windows)
