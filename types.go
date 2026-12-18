@@ -1,6 +1,8 @@
 package main
 
 import (
+	"uuid"
+
 	"github.com/golang-jwt/jwt/v5"
 )
 
@@ -20,6 +22,12 @@ type User struct {
 }
 
 // API-Specific
+type GetTodosDto struct {
+	Page   int32
+	Limit  int32
+	UserId uuid.UUID
+}
+
 type CreateUpdateTodoDto struct {
 	Title       string `json:"title,omitempty"`
 	Description string `json:"description,omitempty"`

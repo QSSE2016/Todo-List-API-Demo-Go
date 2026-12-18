@@ -13,9 +13,6 @@ import (
 	"github.com/joho/godotenv"
 )
 
-// TODO: Go to the API and return proper, informative error messages. Also better statuses
-// TODO: look into go-zod, it might be good here, eliminating boilerplate possibly
-
 type Services struct {
 	queries *queries.Queries
 	logger  *slog.Logger

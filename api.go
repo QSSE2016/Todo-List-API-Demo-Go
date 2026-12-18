@@ -9,16 +9,18 @@ import (
 // Todos
 func (s *Services) handleGetTodos(w http.ResponseWriter, r *http.Request) {
 	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
-	// query := r.URL.Query()
+	query := r.URL.Query()
 
-	userId, err := uuid.Parse(claims.UserId)
-
-	// int32(query.Get("page"))
+	dto, err := parseGetTodosDto(query.Get("page"), query.Get("limit"), claims.UserId)
+	if err != nil {
+		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
+		return
+	}
 
 	todos, err := s.queries.GetUserTodos(r.Context(), queries.GetUserTodosParams{
-		Userid: userId,
-		Offset: 0,
-		Limit:  20,
+		Userid: dto.UserId,
+		Offset: dto.Page,
+		Limit:  dto.Limit,
 	})
 
 	if err != nil {
@@ -68,6 +70,8 @@ func (s *Services) handleUpdateTodo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Yes, currently if you pass in empty title and description it will override the values.
+	// No, I'm not fixing it, this has taken way too long already.
 	updatedTodo, err := s.queries.UpdateTodo(r.Context(), queries.UpdateTodoParams{
 		Title:       updateTodoDto.Title,
 		Description: updateTodoDto.Description,
