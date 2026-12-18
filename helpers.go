@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -36,17 +35,4 @@ func convertToUUID(value string) (pgtype.UUID, error) {
 	}
 
 	return userId, nil
-}
-
-func parseInt32(value string, fallback int32) (int32, error) {
-	if value == "" {
-		return fallback, nil
-	}
-
-	num, err := strconv.ParseInt(value, 10, 32)
-	if err != nil {
-		return 0, err
-	}
-
-	return int32(num), nil
 }

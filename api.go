@@ -7,31 +7,44 @@ import (
 
 // Todos
 func (s *Services) handleGetTodos(w http.ResponseWriter, r *http.Request) {
-	claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
-	query := r.URL.Query()
-	page, err := parseInt32(query.Get("page"), 0)
-	limit, err := parseInt32(query.Get("limit"), 20)
-	userId, err := convertToUUID(claims.UserId)
-	if err != nil {
-		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
-		return
-	}
+	// claims := r.Context().Value(CLAIMS_CONTEXT_KEY).(*UserClaims)
+	// query := r.URL.Query()
 
-	todos, err := s.queries.GetUserTodos(r.Context(), queries.GetUserTodosParams{
-		Userid: userId,
-		Offset: page,
-		Limit:  limit,
-	})
+	// schema := gozod.Object(gozod.ObjectSchema{
+	// 	"page":   coerce.Int().Min(0).Default(0),
+	// 	"limit":  coerce.Int().Min(0).Default(20),
+	// 	"userId": gozod.String(),
+	// }).Strict()
 
-	if err != nil {
-		EncodeJSON(w, 422, NewAPIError(err))
-		return
-	}
+	// getTodosSchema := gozod.MustFromStruct[GetTodosSchema]()
+	// valid, err := getTodosSchema.Parse(map[string]any{
+	// 	"Page":   query.Get("page"),
+	// 	"Limit":  query.Get("limit"),
+	// 	"UserId": claims.UserId,
+	// })
 
-	EncodeJSON(w, http.StatusOK, todos)
+	// if err != nil {
+	// 	EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
+	// 	return
+	// }
+
+	// todos, err := s.queries.GetUserTodos(r.Context(), queries.GetUserTodosParams{
+	// 	Userid: valid.UserId,
+	// 	Offset: int32(valid.Page),
+	// 	Limit:  int32(valid.Limit),
+	// })
+
+	// if err != nil {
+	// 	EncodeJSON(w, 422, NewAPIError(err))
+	// 	return
+	// }
+
+	// EncodeJSON(w, http.StatusOK, todos)
 }
 
 func (s *Services) handleCreateTodo(w http.ResponseWriter, r *http.Request) {
+	// createUpdateTodoSchema := gozod.Struct[CreateUpdateTodoDto]()
+
 	createTodo, err := DecodeJSON[CreateUpdateTodoDto](r)
 	if err != nil {
 		EncodeJSON(w, http.StatusBadRequest, NewAPIError(err))
