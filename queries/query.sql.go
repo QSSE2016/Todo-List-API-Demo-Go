@@ -8,7 +8,7 @@ package queries
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5/pgtype"
+	"uuid"
 )
 
 const createTodo = `-- name: CreateTodo :one
@@ -23,11 +23,11 @@ RETURNING id, title, description
 type CreateTodoParams struct {
 	Title       string
 	Description string
-	Userid      pgtype.UUID
+	Userid      uuid.UUID
 }
 
 type CreateTodoRow struct {
-	ID          pgtype.UUID
+	ID          uuid.UUID
 	Title       string
 	Description string
 }
@@ -54,9 +54,9 @@ type CreateUserParams struct {
 	Passwordhash string
 }
 
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (pgtype.UUID, error) {
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (uuid.UUID, error) {
 	row := q.db.QueryRow(ctx, createUser, arg.Name, arg.Email, arg.Passwordhash)
-	var id pgtype.UUID
+	var id uuid.UUID
 	err := row.Scan(&id)
 	return id, err
 }
@@ -67,8 +67,8 @@ WHERE id = $1 AND userId = $2
 `
 
 type DeleteTodoParams struct {
-	ID     pgtype.UUID
-	Userid pgtype.UUID
+	ID     uuid.UUID
+	Userid uuid.UUID
 }
 
 func (q *Queries) DeleteTodo(ctx context.Context, arg DeleteTodoParams) error {
@@ -97,7 +97,7 @@ SELECT id, userid, description, title FROM todos WHERE userId = $1 OFFSET $2 LIM
 `
 
 type GetUserTodosParams struct {
-	Userid pgtype.UUID
+	Userid uuid.UUID
 	Offset int32
 	Limit  int32
 }
@@ -137,12 +137,12 @@ RETURNING id, title, description
 type UpdateTodoParams struct {
 	Title       string
 	Description string
-	Userid      pgtype.UUID
-	ID          pgtype.UUID
+	Userid      uuid.UUID
+	ID          uuid.UUID
 }
 
 type UpdateTodoRow struct {
-	ID          pgtype.UUID
+	ID          uuid.UUID
 	Title       string
 	Description string
 }

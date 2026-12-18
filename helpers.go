@@ -3,8 +3,6 @@ package main
 import (
 	"encoding/json"
 	"net/http"
-
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // API Helpers
@@ -26,13 +24,4 @@ func NewAPIError(err error) *APIError {
 	return &APIError{
 		Message: err.Error(),
 	}
-}
-
-func convertToUUID(value string) (pgtype.UUID, error) {
-	var userId pgtype.UUID
-	if err := userId.Scan(value); err != nil {
-		return userId, err
-	}
-
-	return userId, nil
 }

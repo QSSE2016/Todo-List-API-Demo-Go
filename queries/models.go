@@ -5,18 +5,18 @@
 package queries
 
 import (
-	"github.com/jackc/pgx/v5/pgtype"
+	"uuid"
 )
 
 type Todo struct {
-	ID          pgtype.UUID
-	Userid      pgtype.UUID
+	ID          uuid.UUID
+	Userid      uuid.UUID
 	Description string
 	Title       string
 }
 
 type User struct {
-	ID           pgtype.UUID
+	ID           uuid.UUID
 	Name         string
 	Email        string
 	Passwordhash string
